@@ -261,7 +261,9 @@ pipeline {
 }
 The steps section must contain one or more steps.
 Directives
+
 environment
+
 The environment directive specifies a sequence of key-value pairs which will be defined as environment variables for the all steps, or stage-specific steps, depending on where the environment directive is located within the Pipeline.
 
 This directive supports a special helper method credentials() which can be used to access pre-defined Credentials by their identifier in the Jenkins environment. For Credentials which are of type "Secret Text", the credentials() method will ensure that the environment variable specified contains the Secret Text contents. For Credentials which are of type "Standard username and password", the environment variable specified will be set to username:password and two additional environment variables will be automatically be defined: MYVARNAME_USR and MYVARNAME_PSW respectively.
@@ -299,7 +301,9 @@ pipeline {
 An environment directive used in the top-level pipeline block will apply to all steps within the Pipeline.
 An environment directive defined within a stage will only apply the given environment variables to steps within the stage.
 The environment block has a helper method credentials() defined which can be used to access pre-defined Credentials by their identifier in the Jenkins environment.
+
 options
+
 The options directive allows configuring Pipeline-specific options from within the Pipeline itself. Pipeline provides a number of these options, such as buildDiscarder, but they may also be provided by plugins, such as timestamps.
 
 Required
@@ -315,6 +319,7 @@ Allowed
 Only once, inside the pipeline block.
 
 Available Options
+
 buildDiscarder
 Persist artifacts and console output for the specific number of recent Pipeline runs. For example: options { buildDiscarder(logRotator(numToKeepStr: '1')) }
 
@@ -369,10 +374,12 @@ pipeline {
         }
     }
 }
+
 Specifying a global execution timeout of one hour, after which Jenkins will abort the Pipeline run.
 A comprehensive list of available options is pending the completion of INFRA-1503.
 
 stage options
+
 The options directive for a stage is similar to the options directive at the root of the Pipeline. However, the stage-level options can only contain steps like retry, timeout, or timestamps, or Declarative options that are relevant to a stage, like skipDefaultCheckout.
 
 Inside a stage, the steps in the options directive are invoked before entering the agent or checking any when conditions.
@@ -405,8 +412,10 @@ pipeline {
         }
     }
 }
+
 Specifying a execution timeout of one hour for the Example stage, after which Jenkins will abort the Pipeline run.
 parameters
+
 The parameters directive provides a list of parameters which a user should provide when triggering the Pipeline. The values for these user-specified parameters are made available to Pipeline steps via the params object, see the Example for its specific usage.
 
 Required
@@ -476,6 +485,7 @@ pipeline {
 A comprehensive list of available parameters is pending the completion of INFRA-1503.
 
 triggers
+
 The triggers directive defines the automated ways in which the Pipeline should be re-triggered. For Pipelines which are integrated with a source such as GitHub or BitBucket, triggers may not be necessary as webhooks-based integration will likely already be present. The triggers currently available are cron, pollSCM and upstream.
 
 Required
@@ -635,7 +645,9 @@ pipeline {
     }
 }
 The tool name must be pre-configured in Jenkins under Manage Jenkins → Global Tool Configuration.
+
 input
+
 The input directive on a stage allows you to prompt for input, using the input step. The stage will pause after any options have been applied, and before entering the stage`s `agent or evaluating its when condition. If the input is approved, the stage will then continue. Any parameters provided as part of the input submission will be available in the environment for the rest of the stage.
 
 Configuration options
@@ -677,7 +689,9 @@ pipeline {
         }
     }
 }
+
 when
+
 The when directive allows the Pipeline to determine whether the stage should be executed depending on the given condition. The when directive must contain at least one condition. If the when directive contains more than one condition, all the child conditions must return true for the stage to execute. This is the same as if the child conditions were nested in an allOf condition (see the examples below). If an anyOf condition is used, note that the condition skips remaining tests as soon as the first "true" condition is found.
 
 More complex conditional structures can be built using the nesting conditions: not, allOf, or anyOf. Nesting conditions may be nested to any arbitrary depth.
@@ -923,6 +937,7 @@ pipeline {
     }
 }
 Sequential Stages
+
 Stages in Declarative Pipeline may declare a list of nested stages to be run within them in sequential order. Note that a stage must have one and only one of steps, parallel, or stages, the last for sequential stages. It is not possible to nest a parallel block within a stage directive if that stage directive is nested within a parallel block itself. However, a stage directive within a parallel block can use all other functionality of a stage, including agent, tools, when, etc.
 
 Example
@@ -974,7 +989,9 @@ pipeline {
         }
     }
 }
+
 Parallel
+
 Stages in Declarative Pipeline may declare a number of nested stages within a parallel block, which will be executed in parallel. Note that a stage must have one and only one of steps, stages, or parallel. The nested stages cannot contain further parallel stages themselves, but otherwise behave the same as any other stage, including a list of sequential stages within stages. Any stage containing parallel cannot contain agent or tools, since those are not relevant without steps.
 
 In addition, you can force your parallel stages to all be aborted when one of them fails, by adding failFast true to the stage containing the parallel. Another option for adding failfast is adding an option to the pipeline definition: parallelsAlwaysFailFast()
@@ -1085,10 +1102,13 @@ pipeline {
             }
         }
     }
+
 Steps
+
 Declarative Pipelines may use all the available steps documented in the Pipeline Steps reference, which contains a comprehensive list of steps, with the addition of the steps listed below which are only supported in Declarative Pipeline.
 
 script
+
 The script step takes a block of Scripted Pipeline and executes that in the Declarative Pipeline. For most use-cases, the script step should be unnecessary in Declarative Pipelines, but it can provide a useful "escape hatch." script blocks of non-trivial size and/or complexity should be moved into Shared Libraries instead.
 
 Example
