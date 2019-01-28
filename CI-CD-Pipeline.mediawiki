@@ -228,23 +228,3 @@ Only run the steps in post if the current Pipeline’s or stage’s run has not 
 
 cleanup
 Run the steps in this post condition after every other post condition has been evaluated, regardless of the Pipeline or stage’s status.
-
-Example
-> > > Jenkinsfile (Declarative Pipeline)
-> > > > `pipeline {`
-> > > >     `agent any`
-> > > >     `stages {`
-> > > >         `stage('Example') {`
-> > > >             `steps {`
-> > > >                 `echo 'Hello World'`
-> > > >             `}`
-> > > >         `}`
-> > > >     `}`
-> > > >     `post { `
-> > > >         `always { `
-> > > >             `echo 'I will always say Hello again!'`
-> > > >         `}`
-> > > >     `}`
-> > > > `}`
-Conventionally, the post section should be placed at the end of the Pipeline.
-Post-condition blocks contain steps the same as the steps section.
