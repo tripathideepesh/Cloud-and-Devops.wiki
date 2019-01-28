@@ -18,3 +18,30 @@ Example
 
 This approach is only suitable for small application when the application is big its maintenance cost increases with number of processes , to resolve this problem jenkins pipeline project came into picture.
 
+**Key Features of Pipeline**
+
+The key feature of this pipeline is to define the entire deployment flow through code. 
+
+**What does this mean? **
+
+It means that all the standard jobs defined by Jenkins are manually written as one whole script and they can be stored in a version control system. It basically follows the ‘pipeline as code’ discipline. 
+
+Instead of building several jobs for each phase, you can now code the entire workflow and put it in a Jenkinsfile.
+
+# Jenkinsfile?
+
+A Jenkinsfile is a text file that stores the entire workflow as code and it can be checked into a SCM on your local system. 
+
+It is written based on two syntaxes, namely:
+
+## Declarative pipeline syntax:
+
+Declarative pipeline is a relatively new feature that supports the pipeline as code concept.This code is written in a Jenkinsfile which can be checked into a source control management system such as Git.
+
+The declarative pipeline is defined within a block labelled ‘pipeline’ 
+
+## Scripted pipeline syntax:
+
+In this pipeline, the Jenkinsfile is written on the Jenkins UI instance.
+
+cripted pipeline is defined within a ‘node’ 
