@@ -21,3 +21,7 @@ git config --list
 
 git clone http://10.105.55.66/source/rtforsghtmain.git
 
+### command to create a new branch from master and parallely checkout
+
+git checkout -b testhook master
+
