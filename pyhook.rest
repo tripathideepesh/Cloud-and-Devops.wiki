@@ -1,4 +1,4 @@
-`#!/usr/bin/python
+#!/usr/bin/python
 import sys
 import subprocess
 import json
@@ -147,4 +147,3 @@ else:
     print "Or else get in touch with GIT Admin of your project"
     print "#################################################################"  
     sys.exit(1)
-`
