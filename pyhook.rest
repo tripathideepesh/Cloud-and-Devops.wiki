@@ -3,12 +3,10 @@ import sys
 import subprocess
 import json
 import re
-
 old, new, branch = sys.stdin.read().split()
 print old
 print new
 print branch
-
 commitslog = subprocess.Popen(["git", "log", "--oneline","%s..%s" %(old, new)], stdout=subprocess.PIPE)
 commitreferences = commitslog.stdout.readlines()
 commitcount = len(commitreferences)
@@ -25,7 +23,6 @@ for index in range(0,commitcount):
   revid = commitreferences[index][:spaceindex]
   comments = commitreferences[index][spaceindex+2:]
   print comments
-
   if re.search(pattern,comments) or comments.find('Merge remote-tracking branch')>0 or comments.find('Merge branch')>0:
     if (comments.find('Merge remote-tracking branch')>0 or comments.find('Merge branch ')>0) and index == 0:
       print "The commit relates to merging so ignoring" + revid 
@@ -50,7 +47,6 @@ print "Total Commits"
 print commitcount
 if commitcount ==0:
   sys.exit(0)
-
 proc = subprocess.Popen(["git", "rev-list", "--oneline","--first-parent" , "%s..%s" %(old, new)], stdout=subprocess.PIPE)
 commitMessage=str(proc.stdout.readlines()[0])
 proc1 = subprocess.Popen(["git", "show", new], stdout=subprocess.PIPE)
@@ -85,7 +81,6 @@ phabid= user[8:spaceindex]
 proc3 = subprocess.Popen(["curl", "http://10.64.111.61:8080/api/user.search","-d","api.token=api-sxdwgbxjh46zxzr7zvazbrpgjjck","-d","queryKey[0]=all","-d","constraints[usernames][0]="+phabid], stdout=subprocess.PIPE)
 response=str(proc3.stdout.readlines())
 #print response
-
 proc4 = subprocess.Popen(["curl", "http://10.64.111.61:8080/api/maniphest.search","-d","api.token=api-sxdwgbxjh46zxzr7zvazbrpgjjck","-d","constraints[assigned][0]="+phabid,"-d","constraints[statuses][0]=open"], stdout=subprocess.PIPE)
 response1=str(proc4.stdout.readlines())
 response2=response1[2:-2]
