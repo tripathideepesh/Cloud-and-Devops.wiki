@@ -13,22 +13,69 @@ admin@devmachine:~$ sudo icinga2 feature list
 Disabled features: api command compatlog debuglog gelf graphite icingastatus livestatus opentsdb perfdata statusdata syslog
 Enabled features: checker mainlog notification
 
-Installation Paths 
+setting up monitoring plugins
 
-By default Icinga 2 uses the following files and directories:
+apt-get install monitoring-plugins
 
-Path	                                                    Description
-/etc/icinga2	                                            Contains Icinga 2 configuration files.
-/usr/lib/systemd/system/icinga2.service	                    The Icinga 2 Systemd service file on systems using Systemd.
-/etc/systemd/system/icinga2.service.d/limits.conf	    On distributions with Systemd >227, additional service limits are required.
-/etc/init.d/icinga2	                                    The Icinga 2 init script on systems using SysVinit or OpenRC.
-/usr/sbin/icinga2	                                    Shell wrapper for the Icinga 2 binary.
-/usr/lib*/icinga2	                                     Libraries and the Icinga 2 binary (use find /usr -type f -name icinga2 to locate the binary path).
-/usr/share/doc/icinga2	                                    Documentation files that come with Icinga 2.
-/usr/share/icinga2/include	                            The Icinga Template Library and plugin command configuration.
-/var/lib/icinga2	                                    Icinga 2 state file, cluster log, master CA, node certificates and configuration files (cluster, api).
-/var/run/icinga2	                                    PID file.
-/var/run/icinga2/cmd	                                    Command pipe and Livestatus socket.
-/var/cache/icinga2	                                    status.dat/objects.cache, icinga2.debug files.
-/var/spool/icinga2	                                    Used for performance data spool files.
-/var/log/icinga2	                                    Log file location and compat/ directory for the CompatLogger feature.
+Configuration Syntax Highlighting 
+
+apt-get install vim-icinga2 vim-addon-manager
+vim-addon-manager -w install icinga2
+Info: installing removed addon 'icinga2' to /var/lib/vim/addons
+
+Ensure that syntax highlighting is enabled e.g. by editing the user’s vimrc configuration file:
+
+
+# vim ~/.vimrc
+syntax on
+
+Test syntax highlighting
+
+vim /etc/icinga2/conf.d/templates.conf
+
+Setting up Icinga Web 2 
+
+apt-get install mysql-server mysql-client
+
+mysql_secure_installation
+
+Installing the IDO modules for MySQL 
+
+apt-get install icinga2-ido-mysql
+
+Enabling the IDO MySQL module 
+
+icinga2 feature enable ido-mysql
+
+retstart icinga2
+
+systemctl restart icinga2
+
+Webserver setup
+
+apt-get install apache2
+
+iptables:
+
+
+iptables -A INPUT -p tcp -m tcp --dport 80 -j ACCEPT
+service iptables save
+
+Setting Up Icinga 2 REST API 
+
+icinga2 api setup
+
+Edit the api-users.conf file and add a new ApiUser object. Specify the permissions attribute with minimal permissions required by Icinga Web 2.
+
+
+vim /etc/icinga2/conf.d/api-users.conf
+
+object ApiUser "icingaweb2" {
+  password = "Wijsn8Z9eRs5E25d"
+  permissions = [ "status/query", "actions/*", "objects/modify/*", "objects/query/*" ]
+}
+
+restart icinga2 
+
+sudo systemctl restart icinga2
+
