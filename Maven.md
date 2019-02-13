@@ -397,3 +397,150 @@ Maven repository are of three types. The following illustration will give an ide
 local
 central
 remote
+
+### Local Repository
+
+Maven local repository is a folder location on your machine. It gets created when you run any maven command for the first time.
+
+Maven local repository keeps your project's all dependencies (library jars, plugin jars etc.). When you run a Maven build, then Maven automatically downloads all the dependency jars into the local repository. It helps to avoid references to dependencies stored on remote machine every time a project is build.
+
+Maven local repository by default get created by Maven in %USER_HOME% directory. To override the default location, mention another path in Maven settings.xml file available at %M2_HOME%\conf directory.
+
+<settings xmlns = "http://maven.apache.org/SETTINGS/1.0.0"
+   xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation = "http://maven.apache.org/SETTINGS/1.0.0 
+   http://maven.apache.org/xsd/settings-1.0.0.xsd">
+   <localRepository>C:/MyLocalRepository</localRepository>
+</settings>
+
+When you run Maven command, Maven will download dependencies to your custom path.
+
+## Central Repository
+Maven central repository is repository provided by Maven community. It contains a large number of commonly used libraries.
+
+When Maven does not find any dependency in local repository, it starts searching in central repository using following URL − https://repo1.maven.org/maven2/
+
+Key concepts of Central repository are as follows −
+
+This repository is managed by Maven community.
+It is not required to be configured.
+It requires internet access to be searched.
+
+## Remote Repository
+
+Sometimes, Maven does not find a mentioned dependency in central repository as well. It then stops the build process and output error message to console. To prevent such situation, Maven provides concept of Remote Repository, which is developer's own custom repository containing required libraries or other project jars.
+
+<project xmlns = "http://maven.apache.org/POM/4.0.0"
+   xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation = "http://maven.apache.org/POM/4.0.0
+   http://maven.apache.org/xsd/maven-4.0.0.xsd">
+   <modelVersion>4.0.0</modelVersion>
+   <groupId>com.companyname.projectgroup</groupId>
+   <artifactId>project</artifactId>
+   <version>1.0</version>
+   <dependencies>
+      <dependency>
+         <groupId>com.companyname.common-lib</groupId>
+         <artifactId>common-lib</artifactId>
+         <version>1.0.0</version>
+      </dependency>
+   <dependencies>
+   <repositories>
+      <repository>
+         <id>companyname.lib1</id>
+         <url>http://download.companyname.org/maven2/lib1</url>
+      </repository>
+      <repository>
+         <id>companyname.lib2</id>
+         <url>http://download.companyname.org/maven2/lib2</url>
+      </repository>
+   </repositories>
+</project>
+
+## What are Maven Plugins?
+
+Maven is actually a plugin execution framework where every task is actually done by plugins. Maven Plugins are generally used to −
+
+create jar file
+create war file
+compile code files
+unit testing of code
+create project documentation
+create project reports
+
+A plugin generally provides a set of goals, which can be executed using the following syntax −
+
+mvn [plugin-name]:[goal-name]
+
+For example, a Java project can be compiled with the maven-compiler-plugin's compile-goal by running the following command.
+
+mvn compiler:compile
+
+# Creating a Project with mvn
+
+Maven uses archetype plugins to create projects. To create a simple java application, we'll use maven-archetype-quickstart plugin. In example below, we'll create a maven based java application project in C:\MVN folder.
+
+Let's open the command console, go to the C:\MVN directory and execute the following mvn command.
+
+C:\MVN>mvn archetype:generate
+-DgroupId = com.companyname.bank 
+-DartifactId = consumerBanking 
+-DarchetypeArtifactId = maven-archetype-quickstart 
+-DinteractiveMode = false
+
+# External Dependency.
+
+aven does the dependency management using the concept of Repositories. But what happens if dependency is not available in any of remote repositories and central repository? Maven provides answer for such scenario using concept of External Dependency.
+
+For example, let us do the following changes to the project created in ‘Creating Java Project’ chapter.
+
+Add lib folder to the src folder.
+
+Copy any jar into the lib folder. We've used ldapjdk.jar, which is a helper library for LDAP operations.
+
+If your code is using this library with Maven, then Maven build will fail as it cannot download or refer to this library during compilation phase.
+
+To handle the situation, let's add this external dependency to maven pom.xml using the following way.
+
+<project xmlns = "http://maven.apache.org/POM/4.0.0" 
+   xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+   http://maven.apache.org/maven-v4_0_0.xsd">
+   <modelVersion>4.0.0</modelVersion>
+   <groupId>com.companyname.bank</groupId>
+   <artifactId>consumerBanking</artifactId>
+   <packaging>jar</packaging>
+   <version>1.0-SNAPSHOT</version>
+   <name>consumerBanking</name>
+   <url>http://maven.apache.org</url>
+
+   <dependencies>
+      <dependency>
+         <groupId>junit</groupId>
+         <artifactId>junit</artifactId>
+         <version>3.8.1</version>
+         <scope>test</scope>
+      </dependency>
+
+      <dependency>
+         <groupId>ldapjdk</groupId>
+         <artifactId>ldapjdk</artifactId>
+         <scope>system</scope>
+         <version>1.0</version>
+         <systemPath>${basedir}\src\lib\ldapjdk.jar</systemPath>
+      </dependency>
+   </dependencies>
+
+</project>
+
+## What is SNAPSHOT?
+
+SNAPSHOT is a special version that indicates a current development copy. Unlike regular versions, Maven checks for a new SNAPSHOT version in a remote repository for every build.
+
+Now data-service team will release SNAPSHOT of its updated code every time to repository, say data-service: 1.0-SNAPSHOT, replacing an older SNAPSHOT jar.
+
+## Snapshot vs Version
+
+In case of Version, if Maven once downloaded the mentioned version, say data-service:1.0, it will never try to download a newer 1.0 available in repository. To download the updated code, data-service version is be upgraded to 1.1.
+
+In case of SNAPSHOT, Maven will automatically fetch the latest SNAPSHOT (data-service:1.0-SNAPSHOT) every time app-ui team build their project.
