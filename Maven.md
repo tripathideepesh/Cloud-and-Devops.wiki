@@ -387,3 +387,13 @@ C:\MVN\project>mvn test -Ptest
 
 Maven will start processing and displaying the result of test build profile.
 
+when you want to activate this for user , make an entry of this profile in user_home/.mr/settings.xml and if you wish to do same for global user you can make an entry at m2_home/conf/settings.xml
+
+### What is a Maven Repository?
+In Maven terminology, a repository is a directory where all the project jars, library jar, plugins or any other project specific artifacts are stored and can be used by Maven easily.
+
+Maven repository are of three types. The following illustration will give an idea regarding these three types.
+
+local
+central
+remote
