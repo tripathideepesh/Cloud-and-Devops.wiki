@@ -375,96 +375,15 @@ There may be multiple profiles as per dev,prod,test environments and when you bu
 
 Explicit activation
 
-1. make an entry of profile in configuration and goals in pom.xml like below 
+1. make an entry of build profile in configuration tag and goals in pom.xml
 
 
-`<project xmlns = "http://maven.apache.org/POM/4.0.0"
-   xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
-   xsi:schemaLocation = "http://maven.apache.org/POM/4.0.0
-   http://maven.apache.org/xsd/maven-4.0.0.xsd">
-   <modelVersion>4.0.0</modelVersion>
-   <groupId>com.companyname.projectgroup</groupId>
-   <artifactId>project</artifactId>
-   <version>1.0</version>
-   <profiles>
-      <profile>
-         <id>test</id>
-         <build>
-            <plugins>
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-antrun-plugin</artifactId>
-                  <version>1.1</version>
-                  <executions>
-                     <execution>
-                        <phase>test</phase>
-                        <goals>
-                           <goal>run</goal>
-                        </goals>
-                        <configuration>
-                           <tasks>
-                              <echo>Using env.test.properties</echo>
-                              <copy file="src/main/resources/env.test.properties"
-                                 tofile="${project.build.outputDirectory}
-                                 /env.properties"/>
-                           </tasks>
-                        </configuration>
-                     </execution>
-                  </executions>
-               </plugin>
-            </plugins>
-         </build>
-      </profile>
-   </profiles>
-</project>`
 
-Now open the command console, go to the folder containing pom.xml and execute the following mvn command. Pass the profile name as argument using -P option.
+2.go to the folder containing pom.xml and execute the following mvn command. 
+
+Pass the profile name as argument using -P option.
 
 C:\MVN\project>mvn test -Ptest
+
 Maven will start processing and displaying the result of test build profile.
-
-[INFO] Scanning for projects...
-[INFO] ------------------------------------------------------------------
-[INFO] Building Unnamed - com.companyname.projectgroup:project:jar:1.0
-[INFO] task-segment: [test]
-[INFO] ------------------------------------------------------------------
-[INFO] [resources:resources {execution: default-resources}]
-
-[WARNING] Using platform encoding (Cp1252 actually) to copy filtered resources,
-i.e. build is platform dependent!
-
-[INFO] Copying 3 resources
-[INFO] [compiler:compile {execution: default-compile}]
-[INFO] Nothing to compile - all classes are up to date
-[INFO] [resources:testResources {execution: default-testResources}]
-
-[WARNING] Using platform encoding (Cp1252 actually) to copy filtered resources,
-i.e. build is platform dependent!
-
-[INFO] skip non existing resourceDirectory C:\MVN\project\src\test\resources
-[INFO] [compiler:testCompile {execution: default-testCompile}]
-[INFO] Nothing to compile - all classes are up to date
-[INFO] [surefire:test {execution: default-test}]
-[INFO] Surefire report directory: C:\MVN\project\target\surefire-reports
-
--------------------------------------------------------
-T E S T S
--------------------------------------------------------
-
-There are no tests to run.
-Results :
-Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
-[INFO] [antrun:run {execution: default}]
-[INFO] Executing tasks
-[echo] Using env.test.properties
-[INFO] Executed tasks
-
-[INFO] ------------------------------------------------------------------
-[INFO] BUILD SUCCESSFUL
-[INFO] ------------------------------------------------------------------
-
-[INFO] Total time: 1 second
-[INFO] Finished at: Sun Jul 08 14:55:41 IST 2012
-[INFO] Final Memory: 8M/64M
-[INFO] ------------------------------------------------------------------ 
 
