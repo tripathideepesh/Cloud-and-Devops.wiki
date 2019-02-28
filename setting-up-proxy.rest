@@ -11,14 +11,19 @@ If Host A itself uses some proxy say 10.140.78.130:8080 to connect to internet t
 add that proxy to /etc/squid/squid.conf as follows: 
 
 refresh_pattern (Release|Packages(.gz)*)$ 0 20% 2880
+
 cache_peer 10.140.78.130 parent 8080 0 no-query default
+
 never_direct allow all
 
 Setup on Host B:
 
 Add the following entries to /etc/environment 
+
 export http_proxy=http://127.0.0.1:3129
+
 export https_proxy=http://127.0.0.1:3129
+
 source /etc/environment
 
 Now our setup is complete.
@@ -34,6 +39,7 @@ This will allow Host B to access the internet through Host A.
 Checking the internet:
 
 Run the following command from Host B
+
 wget https://google.com
 
 Traffic flow diagram : 
