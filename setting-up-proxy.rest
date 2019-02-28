@@ -45,3 +45,7 @@ wget https://google.com
 Traffic flow diagram : 
 
 ![](https://i.stack.imgur.com/NSVV7.jpg)
+
+permanently running and monitor proxy tunney with autossh
+
+autossh -M 20001 -f -NT -R 3129:localhost:3128 admin@10.140.33.44
