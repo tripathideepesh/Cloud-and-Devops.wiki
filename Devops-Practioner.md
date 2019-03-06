@@ -33,6 +33,8 @@ This is a Operating-system-level virtualization and is often used instead of vir
 
 ## How do i use it?
 
+### CHROOT
+
 The basic command to create a chroot jail is as follows:
 
 chroot /path/to/new/root command
@@ -117,3 +119,209 @@ The most important and interesting part is that, when you run,
 and find the process, you’ll find that there is only one process,
 
 root     24958  …  03:21   0:00 /usr/bin/sudo -E chroot jailed/ /bin/bash
+
+
+### Cgroups - limits what resources processes use
+
+In simple words, cgroups provides:
+
+Resource limiting – groups can be set to not exceed a configured memory limit, which also includes the file system cache
+
+Prioritization – some groups may get a larger share of CPU utilization or disk I/O throughput
+
+Accounting – measures a group’s resource usage, which may be used, for example, for billing purposes
+
+Control – freezing groups of processes, their checkpointing and restarting
+
+Control groups(cgroups) is a Linux kernel feature which limits, isolates and measures resource usage of a group of processes. Resources quotas for memory, CPU, network and IO can be set. These were made part of Linux kernel in Linux 2.6.24.
+
+Though Linux is excellent at handling and sharing available resources between processes, sometimes we want better control over resources.We want to allocate or guarantee a certain amount of resources to a group of processes. We do this with cgroups. This isolates an application/group’s resources.
+
+Suppose we have an application we want to isolate usage for. Lets call it A1. Lets call rest of system as S. We will create a control group and assign resource limits on it: say 3GB of memory limit and 70% of CPU. Then we can add requisite application’s process id to the group and application resource usage now is throttled. Though the application may exceed the limits in normal scenarios, it will be throttled back to pre set limits in case system is facing resource crunch. This makes even more sense when we are handling many VMs running on a machine-have a cgroup for VMs and throttle them individually to a set limit when resource contention happens.
+
+Define the solution to problem
+
+Create a cgroup to handle the allocation
+
+Add applications to the group.
+
+Keep monitoring the group(happens as part of cgroups, we need not handle explicitly)
+
+To install cgroups,
+
+$ sudo apt-get install cgroup-bin cgroup-lite libcgroup1 cgroup-lite
+
+$ sudo apt-get install cgroup-tools
+
+$ sudo apt-get install iotop
+
+If you installed the cgroups but cannot see them mounted at /sys/fs/cgroup, then use these commands,
+
+$ mount -t tmpfs cgroup_root /sys/fs/cgroup
+
+$ mkdir /sys/fs/cgroup/blkio
+
+$ mount -t cgroup -o blkio none /sys/fs/cgroup/blkio
+
+EXAMPLE 1:
+We will create a disk-controlled group so that we may run any process with a finite amount of disk read/writes available. i.e. we want to throttle reads and writes done by a process or a group of processes.
+
+STEP 1.
+To create a cgroup simply create a directory in /sys/fs/cgroup or if you have a cgroup-tools setup,then we can use them, in the appropriate directory for the the subsystem. The kernel automatically fills the cgroup’s directory with the settings file nodes. Though, it’s recommended to use the cgroup-tools API,
+
+# Switch to root for the rest of the comands
+$ sudo su                    
+
+$ cgcreate -g blkio:myapp  OR  mkdir /sys/fs/cgroup/blkio/myapp
+This command will create a sub-group “myapp” under the “blkio” system. The Block I/O (blkio) subsystem controls and monitors access to I/O on block devices by tasks in cgroups. Writing values to these files provides controlled access to various resources.
+You can check if your group is created, by running the command, lscgroup, which lists all the control groups.
+
+
+
+ 
+
+$ lscgroup | grep blkio:/myapp
+blkio:/myapp
+IMPORTANT: These files are not normal files on disk. These are psuedo files and are used directly by kernel to read and modify configuration. Do not open them in a text editor and try to save them. Always use “echo” command to write to them.
+
+Before diving into easy stuff, lets look at the directory structure of the newly created group. Here are some of the important files that we will need for this tutorial to understand the how cgroup works. (Most important ones are highlighted in image)
+
+![](https://cdncontribute.geeksforgeeks.org/wp-content/uploads/Linux-Virtualization-Resource-throttling-using-cgroups.png)
+
+
+STEP 2.
+We create 2 terminal and place them one below the other. Become root user in both the terminals. In the top-terminal we run the iotop utility to monitor the disk I/O,
+
+$ sudo su
+$ iotop -o 
+While on the below terminal, we create a temporary file of 512 MB using the “dd” command,
+
+$ sudo su
+$ dd if=/dev/zero of=~/test_if bs=1M count=512 
+In the dd command, “if” represents the input file, “of” is the output file, “bs” is the block size and “count” is the no of times it writes the block.
+Once the command finishes, ~/temp_if is created with size 512 MB.
+You can see the realtime I/O rates on the top-terminal window.
+
+STEP 3.
+Now for our next experiment, we need to make sure that we have flushed all the file system buffers to disk and dropped all the caches so that they do not interfere with our results.
+
+$ free -m
+$ sync
+$ echo 3 > /proc/sys/vm/drop_caches
+$ free -m 
+Now, you should see a increase in the available RAM and reduced cache size.
+
+STEP 4.
+Now to setup throttling limits, we use the following commands. Say, we would like to set a read/write limit of 5 MB for a process.
+
+From the kernel documentation, you’ll find that, blkio.throttle.read_bps_device and blkio.throttle.write_bps_device accept entries of the format,
+
+
+
+ 
+
+<major>:<minor> <rates_per_second>
+
+where, major and minor are the values for a particular device, which we want to rate limit. rates_per_second is the maximum rate that can be achieved by the process of that group.
+
+Getting the major and minor numbers is easy. The machine i am working on only has one disk /dev/sda so on running the command, ls -l /dev/sda* I can get the major, minor numbers.
+
+![](https://www.geeksforgeeks.org/wp-content/uploads/linuxvirtualzation2.png)
+
+The highlighted values are the major and minor numbers for my /dev/sda disk.
+
+Now, we write the following values to limit the read rate to 5 Mb/sec
+
+$ echo "8:0 5242880" > /sys/fs/cgroup/blkio/myapp/blkio.throttle.read_bps_device
+$ cat /sys/fs/cgroup/blkip/myapp/blkio.throttle.read_bps_device 
+Before running the controlled process, we must get an idea of the read speed without any throttling. Read the file that we created earlier, by running this command in the bottom-terminal.
+
+$ dd if=~/test_if of=/dev/null 
+STEP 5:
+You can see the real time read rates in the top-terminal. After the file creation completes, you can also see the average rate, which is displayed by the dd command.
+Flush data to disk and drop all the caches, as shown earlier to avoid any ambiguity in the results.
+To run this command under the throttling, we use cgexec
+
+$ cgexec -g blkio:/myapp dd if=~/test_if of=/dev/null 
+where, we provide the : name to the -g argument, in this case it is “blkio:myapp”
+The rates in the top-teminal should look something similar to this.
+![](https://www.geeksforgeeks.org/wp-content/uploads/linuxvirtualzation3.png)
+
+We can see a /cgroup directory created: this is used as mount pint for cgroup virtual filesystems. etc/cgconfig.conf file gives info on what all mounts to expect. All controllers are mounted to /cgroup followed by controller name. eg/- /cgroup/memory.To mount the requisite controllers, run sudo service cgconfig restart .Following this we see directories in /cgroup, each of which can be used to manage a cgroup subsystem.
+
+### creating cgroups
+
+Now that we saw controllers mounted on /cgroup , lets cd into any directory in it ,say, /cgroup/memory and create a subdirectory in it.
+
+mkdir mytest
+
+When we cd into this subdirectory, it will be almost similar to parent directory except for a file, release_agent.Now we have a memory subsystem under cgroup, which has as its child mytestcgroup. Lets create a test function to test our hypothesis of throttling:
+
+#include<iostream>
+#include <new>
+#include <cstdlib>
+int main()
+{
+int i=0;
+char* ptr =NULL;
+while(i<50){
+if ((ptr =(char*)malloc(1048576)) == NULL) {///1MB allocated
+std::cout << "Allocation fails at " << i << "MB\n";
+return 0;
+}
+std::cout << "Allocated "<< i+1 << "MB\n";
+i++;
+}
+std::cout << "Finished allocation";
+return 0;
+}
+
+Compile and run the above C++ code and we see all 50 MB allocated and final line “Finished allocation” being printed. This was without any memory quota allocated. Let’s cd into cgroup/memory/mytest. And we will set memory limits on both physical memory and swap memory to 2MB by using 2 files: mytest/memory.limit_in_bytes and mytest/memory.memsw.limit_in_bytes respectively. Swap limit is set to enforce a hard limit so that once 2MB memory limit is hit, it wont start consuming swap too.
+
+echo 2097152 > /cgroup/memory/mytest/memory.limit_in_bytes
+echo 2097152 > /cgroup/memory/mytest/memory.memsw.limit_in_bytes
+
+Now we can run our above program attached to this memory cgroup using cgexec command.
+
+cgexec -g memory:mytesttest ./<binary_name>
+
+This runs the code in memory testgroup and the process will be killed when it hits 2MB allocation limit.
+
+Like memory, we can have cgroups for CPU, disk IO or network IO and throttle applications according to pre defined limits.
+
+
+### Namespaces - Limits what resources processes see, namespace gets destroyed when last process in that namespace exits.
+
+namespace for each process to join can be checked at /proc/PID/ns
+
+Linux processes form a single hierarchy, with all processes rooting at init. Usually privileged processes in this tree can trace or kill other processes.Linux namespace enables us to have many hierarchies of processes with their own “subtrees” such that processes in one subtree cant access or even know of those in another.
+
+A namespace wraps a global resource such that it appears to processes in that namespace have their own isolated instance of the said resource. Lets take PID namespace as an example. Without namespace involved, all processes descend hierarchically from PID 1(init). If we create a PID namespace and run a process in it, that first process becomes PID 1 in that namespace. In this case, we wrapped a global system resource(process IDs). The process that creates namespace still remains in parent namespace, but makes its child the root of new process tree.
+
+But this only means that the processes within the new namespace can not see parent process but the parent process namespace can see the child namespace. And the processes within new namespace now have 2 PIDs: one for new namespace and one for global namespace.
+
+Linux kernel now tracks process’s PIDs using upid structure instead of a single pid value. The upid structure tells about the pid and the namespaces where that pid is valid.
+
+struct upid {
+	int nr;			/* moved from struct pid */
+	struct pid_namespace *ns;	/* the namespace this value
+						 * is visible in
+						 */
+	...
+    };
+    struct pid {
+	atomic_t count;
+	struct hlist_head tasks[PIDTYPE_MAX];
+	struct rcu_head rcu;
+	int level;		/* the number of upids */
+	struct upid numbers[0];
+    };
+
+### Six namespaces
+
+Inter process communication (IPC)
+mount (mnt)
+Network (net)
+Process (pid)
+User ID (user)
+UTS 
